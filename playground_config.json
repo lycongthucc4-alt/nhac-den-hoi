@@ -1,0 +1,73 @@
+{
+  "schema": [
+    {
+      "name": "startingHype",
+      "type": "number",
+      "label": "Nhiệt Huyết Ban Đầu",
+      "default": 65,
+      "min": 30,
+      "max": 100,
+      "step": 5
+    },
+    {
+      "name": "perfectWindow",
+      "type": "number",
+      "label": "Độ Rộng Nhịp Chuẩn",
+      "default": 0.14,
+      "min": 0.08,
+      "max": 0.24,
+      "step": 0.02
+    },
+    {
+      "name": "missHypePenalty",
+      "type": "number",
+      "label": "Trừ Nhiệt Khi Lỡ Nhịp",
+      "default": 10,
+      "min": 2,
+      "max": 25,
+      "step": 1
+    },
+    {
+      "name": "crowdCount",
+      "type": "number",
+      "label": "Số Khán Giả",
+      "default": 28,
+      "min": 12,
+      "max": 40,
+      "step": 2
+    },
+    {
+      "name": "lightShowIntensity",
+      "type": "number",
+      "label": "Độ Rực Đèn Sân Khấu",
+      "default": 1.0,
+      "min": 0.5,
+      "max": 1.8,
+      "step": 0.1
+    },
+    {
+      "name": "enableRainByDefault",
+      "type": "boolean",
+      "label": "Mưa Đêm Mặc Định",
+      "default": true
+    },
+    {
+      "name": "defaultMusicVolume",
+      "type": "number",
+      "label": "Âm Lượng Nhạc",
+      "default": 0.72,
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  ],
+  "values": {
+    "startingHype": 65,
+    "perfectWindow": 0.14,
+    "missHypePenalty": 10,
+    "crowdCount": 28,
+    "lightShowIntensity": 1.0,
+    "enableRainByDefault": true,
+    "defaultMusicVolume": 0.72
+  }
+}
