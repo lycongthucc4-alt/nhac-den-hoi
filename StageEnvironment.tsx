@@ -1,5 +1,4 @@
 import {useFrame} from '@react-three/fiber';
-import {CuboidCollider, RigidBody} from '@react-three/rapier';
 import React, {useEffect, useMemo, useRef} from 'react';
 import * as THREE from 'three';
 import {MOOD_PALETTES, type LightingMood, type StageThemeId} from './constants';
@@ -762,35 +761,27 @@ export const StageEnvironment = React.memo(function StageEnvironment({
       {/* Horizon Atmospheric Haze Wall */}
       <HazeWall color={palette.sky} radius={86} height={44} />
 
-      {/* Shared Outer Ground & Fixed Physics Floor */}
-      <RigidBody type="fixed" friction={1}>
-        <CuboidCollider args={[72, 0.5, 72]} position={[0, -0.5, 0]} />
-        <mesh position={[0, -0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[160, 160]} />
-          <meshStandardMaterial
-            color={
-              stageTheme === 'neon_arena'
-                ? '#0d0b1d'
-                : stageTheme === 'sunset_beach'
-                  ? '#7d5f41'
-                  : undefined
-            }
-            map={
-              stageTheme === 'neon_arena' || stageTheme === 'sunset_beach'
-                ? undefined
-                : mood === 'golden'
-                  ? textures.grass
-                  : textures.snowGround
-            }
-            roughness={0.92}
-          />
-        </mesh>
-      </RigidBody>
-
-      {/* Fixed Stage Terrace Physics Collider (shared across all 4 themes!) */}
-      <RigidBody type="fixed" friction={1}>
-        <CuboidCollider args={[21, 1.0, 6.3]} position={[0, 1.0, -5.8]} />
-      </RigidBody>
+      {/* Shared Outer Ground */}
+      <mesh position={[0, -0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[160, 160]} />
+        <meshStandardMaterial
+          color={
+            stageTheme === 'neon_arena'
+              ? '#0d0b1d'
+              : stageTheme === 'sunset_beach'
+                ? '#7d5f41'
+                : undefined
+          }
+          map={
+            stageTheme === 'neon_arena' || stageTheme === 'sunset_beach'
+              ? undefined
+              : mood === 'golden'
+                ? textures.grass
+                : textures.snowGround
+          }
+          roughness={0.92}
+        />
+      </mesh>
 
       {/* === STAGE 1: WINTER CRYSTAL (default classic stage) === */}
       {stageTheme === 'winter_crystal' && (

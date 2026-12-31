@@ -232,12 +232,13 @@ export default function App() {
     }
     gameAudio.setVolume(getConfig('defaultSfxVolume'));
     concertAudio.setVolume(getConfig('defaultMusicVolume'));
-    // Ensure default entry music is always Đêm Đèn Lồng (builtin:0)
-    concertAudio.selectBuiltInTrack(0, true);
+    // Queue default entry music Đêm Đèn Lồng (builtin:0) without creating AudioContext before user gesture
+    concertAudio.selectBuiltInTrack(0, false);
 
-    // Unlock browser AudioContext smoothly on the very first user interaction so Đêm Đèn Lồng plays right away!
+    // Unlock browser AudioContext & start music cleanly on the very first user interaction
     const unlockOnce = () => {
       concertAudio.unlock();
+      concertAudio.setPlaying(true);
       window.removeEventListener('pointerdown', unlockOnce);
       window.removeEventListener('keydown', unlockOnce);
       window.removeEventListener('touchstart', unlockOnce);

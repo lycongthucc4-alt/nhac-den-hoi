@@ -1,5 +1,4 @@
 import {Canvas, useFrame, useThree} from '@react-three/fiber';
-import {Physics} from '@react-three/rapier';
 import type {MutableRefObject} from 'react';
 import React, {
   Component,
@@ -1318,38 +1317,31 @@ export function Game({
             camera={STATIC_CAMERA_CONFIG}
             gl={createGlRenderer}>
             <Suspense fallback={null}>
-              {/* Static-only ground colliders: pause Rapier 60 Hz WASM stepping to save major mobile CPU! */}
-              <Physics
-                gravity={[0, getConfig('gravity'), 0]}
-                paused={true}
-                timeStep={1 / 60}
-                interpolate={false}>
-                <SceneInner
-                  inputRef={inputRef}
-                  touchRef={touchRef}
-                  stageTheme={stageTheme}
-                  mood={mood}
-                  bounceLevel={bounceLevel}
-                  clipSpeed={clipSpeed}
-                  rhythmLiveRef={rhythmLiveRef}
-                  rainEnabled={rainEnabled}
-                  flycamEnabled={flycamEnabled}
-                  flycamPattern={flycamPattern}
-                  flycamSpeed={flycamSpeed}
-                  isRecording={isRecording}
-                  cropActive={cropActive}
-                  graphicsQuality={graphicsQuality}
-                  qualityProfile={qualityProfile}
-                  recordAspect={recordAspect}
-                  recordQuality={recordQuality}
-                  hudRefs={hudRefs}
-                  actionBridgeRef={actionBridgeRef}
-                  cameraGestureRef={cameraGestureRef}
-                  onFeedback={onFeedback}
-                  onCycleMood={onCycleMood}
-                  onToggleRain={onToggleRain}
-                />
-              </Physics>
+              <SceneInner
+                inputRef={inputRef}
+                touchRef={touchRef}
+                stageTheme={stageTheme}
+                mood={mood}
+                bounceLevel={bounceLevel}
+                clipSpeed={clipSpeed}
+                rhythmLiveRef={rhythmLiveRef}
+                rainEnabled={rainEnabled}
+                flycamEnabled={flycamEnabled}
+                flycamPattern={flycamPattern}
+                flycamSpeed={flycamSpeed}
+                isRecording={isRecording}
+                cropActive={cropActive}
+                graphicsQuality={graphicsQuality}
+                qualityProfile={qualityProfile}
+                recordAspect={recordAspect}
+                recordQuality={recordQuality}
+                hudRefs={hudRefs}
+                actionBridgeRef={actionBridgeRef}
+                cameraGestureRef={cameraGestureRef}
+                onFeedback={onFeedback}
+                onCycleMood={onCycleMood}
+                onToggleRain={onToggleRain}
+              />
               <DirectRenderer onPostRenderRef={onPostRenderRef} />
             </Suspense>
           </Canvas>
