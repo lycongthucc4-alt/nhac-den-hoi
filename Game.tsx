@@ -1253,10 +1253,26 @@ export function Game({
   );
 
   const createGlRenderer = useCallback(
-    (defaultProps: Record<string, unknown>) => {
+    (glParams: unknown) => {
       try {
+        // @react-three/fiber v8 invokes `gl` as `gl(canvas)` (see createRendererInstance),
+        // while other versions pass a renderer-props object. Support both shapes so that
+        // THREE always reuses the <canvas> mounted by R3F. If the canvas is not forwarded,
+        // THREE silently creates its own detached canvas and the whole scene renders
+        // off-screen while the visible canvas stays 300x150 and blank.
+        const isCanvasElement =
+          typeof HTMLCanvasElement !== 'undefined' && glParams instanceof HTMLCanvasElement;
+        const canvas = isCanvasElement
+          ? (glParams as HTMLCanvasElement)
+          : ((glParams as {canvas?: HTMLCanvasElement} | null | undefined)?.canvas ?? undefined);
+        const extraProps =
+          !isCanvasElement && glParams && typeof glParams === 'object'
+            ? (glParams as Record<string, unknown>)
+            : {};
+
         const renderer = new THREE.WebGLRenderer({
-          ...defaultProps,
+          ...extraProps,
+          ...(canvas ? {canvas} : {}),
           alpha: false,
           depth: true,
           stencil: false,
@@ -1269,7 +1285,7 @@ export function Game({
         renderer.setClearColor(new THREE.Color(MOOD_PALETTES[moodRef.current].sky), 1);
         renderer.shadowMap.enabled = qualityProfileRef.current.shadows;
 
-        const canvas = renderer.domElement;
+        const glCanvas = renderer.domElement;
         const onLost = (ev: Event) => {
           ev.preventDefault();
         };
@@ -1277,15 +1293,15 @@ export function Game({
           renderer.toneMappingExposure = MOOD_PALETTES[moodRef.current].exposure;
           renderer.setClearColor(new THREE.Color(MOOD_PALETTES[moodRef.current].sky), 1);
         };
-        canvas.addEventListener('webglcontextlost', onLost, false);
-        canvas.addEventListener('webglcontextrestored', onRestored, false);
+        glCanvas.addEventListener('webglcontextlost', onLost, false);
+        glCanvas.addEventListener('webglcontextrestored', onRestored, false);
         contextCleanupRef.current?.();
         contextCleanupRef.current = () => {
-          canvas.removeEventListener('webglcontextlost', onLost, false);
-          canvas.removeEventListener('webglcontextrestored', onRestored, false);
+          glCanvas.removeEventListener('webglcontextlost', onLost, false);
+          glCanvas.removeEventListener('webglcontextrestored', onRestored, false);
         };
 
-        onCanvasReadyRef.current?.(canvas);
+        onCanvasReadyRef.current?.(glCanvas);
         return renderer;
       } catch (err) {
         console.error(err);
