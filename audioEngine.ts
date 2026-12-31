@@ -1529,7 +1529,8 @@ export class ConcertAudioEngine {
 
   private startSequencer(): void {
     this.stopSequencer();
-    const ctx = this.ensureContext();
+    // Defer creating AudioContext until a user gesture calls unlock() so browsers never warn about autoplay.
+    const ctx = this.ctx;
     if (!ctx) return;
     this.nextStepTime = ctx.currentTime + 0.04;
     this.stepTimer = setInterval(() => this.schedulerTick(), 25);
