@@ -2236,7 +2236,7 @@ export default function App() {
                 <span>
                   {isAnyModeActive ? (
                     <>
-                      <span className="hidden sm:inline">Chế Độ: </span>
+                      <span className="hidden sm:inline">Bắt Đầu Chơi: </span>
                       <span>
                         {dancePlayMode === 'bubbles'
                           ? 'Bong Bóng'
@@ -2246,7 +2246,7 @@ export default function App() {
                       </span>
                     </>
                   ) : (
-                    'Chế Độ'
+                    'Bắt Đầu Chơi'
                   )}
                 </span>
               </button>
@@ -2276,7 +2276,7 @@ export default function App() {
                           : 'bg-sky-300'
                     }`}
                   />
-                  <span>{qualityProfile.label}</span>
+                  <span>Đồ Họa</span>
                 </button>
 
                 {isGraphicsMenuOpen && (
