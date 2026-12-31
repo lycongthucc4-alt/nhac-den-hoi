@@ -1,0 +1,11 @@
+{
+  "name": "Nhịp Đèn Hội",
+  "short_name": "Nhịp Đèn Hội",
+  "description": "Game âm nhạc 3D sân khấu lễ hội",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#020617",
+  "theme_color": "#020617"
+}

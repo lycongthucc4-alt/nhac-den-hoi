@@ -4,6 +4,8 @@ import {
   Activity,
   Gamepad,
   Info,
+  Maximize2,
+  Minimize2,
   Pause,
   Play,
   RotateCw,
@@ -308,6 +310,56 @@ export default function App() {
   const [flycamSpeed, setFlycamSpeed] = useState<number>(1.0);
   // Landscape Rotation hint banner (2s visible then smooth fade out)
   const [landscapeRotated, setLandscapeRotated] = useState<boolean>(false);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(() =>
+    typeof document !== 'undefined'
+      ? Boolean(
+          document.fullscreenElement ||
+            (document as unknown as {webkitFullscreenElement?: Element | null})
+              .webkitFullscreenElement,
+        )
+      : false,
+  );
+  useEffect(() => {
+    const syncFullscreen = () => {
+      const active = Boolean(
+        document.fullscreenElement ||
+          (document as unknown as {webkitFullscreenElement?: Element | null})
+            .webkitFullscreenElement,
+      );
+      setIsFullscreen(active);
+    };
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    document.addEventListener('webkitfullscreenchange', syncFullscreen);
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFullscreen);
+      document.removeEventListener('webkitfullscreenchange', syncFullscreen);
+    };
+  }, []);
+  const handleToggleFullscreen = useCallback(async () => {
+    gameAudio.playCrispClick();
+    try {
+      const doc = document as Document & {
+        webkitFullscreenElement?: Element | null;
+        webkitExitFullscreen?: () => Promise<void> | void;
+      };
+      const el = document.documentElement as HTMLElement & {
+        webkitRequestFullscreen?: () => Promise<void> | void;
+      };
+      if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+        if (doc.exitFullscreen) {
+          await doc.exitFullscreen();
+        } else if (doc.webkitExitFullscreen) {
+          await doc.webkitExitFullscreen();
+        }
+      } else if (el.requestFullscreen) {
+        await el.requestFullscreen();
+      } else if (el.webkitRequestFullscreen) {
+        await el.webkitRequestFullscreen();
+      }
+    } catch {
+      // Ignore fullscreen rejection on unsupported browsers
+    }
+  }, []);
   const [viewportPortrait, setViewportPortrait] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerHeight > window.innerWidth : false,
   );
@@ -2272,58 +2324,71 @@ export default function App() {
               </div>
             </div>
 
-            {/* Right group: HIDDEN once a mode is active (keeps only Score + Chế Độ + tiny Graphics pill!) */}
-            {!isAnyModeActive ? (
-              <div className="pointer-events-auto flex-1 flex items-center justify-end gap-1 sm:gap-1.5">
-                <button
-                  type="button"
-                  data-testid="quick-rotate-landscape"
-                  aria-label="Xoay ngang màn hình"
-                  onClick={() => void handleToggleLandscapeRotate()}
-                  className={`min-h-[36px] sm:min-h-[38px] min-w-[34px] sm:min-w-[38px] px-2 sm:px-2.5 py-1.5 rounded-full text-xs font-bold flex items-center justify-center shadow-lg border whitespace-nowrap ${blurSmCls} transition-colors ${
-                    landscapeRotated
-                      ? 'bg-cyan-400 text-slate-950 border-white'
-                      : 'bg-slate-900/90 hover:bg-slate-800 text-cyan-200 border-cyan-300/40'
-                  }`}>
-                  {/* Smartphone rotating to landscape icon */}
-                  <svg
-                    width="17"
-                    height="17"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true">
-                    <rect x="2" y="9" width="13" height="9" rx="2" />
-                    <circle cx="12.5" cy="13.5" r="0.6" fill="currentColor" />
-                    <path d="M9 5.5a6.5 6.5 0 0 1 8.5 1.8L20 10" />
-                    <path d="M20 5.5V10h-4.5" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  data-testid="toggle-studio-panel"
-                  onClick={() => {
-                    gameAudio.playCrispClick();
-                    setIsModePickerOpen(false);
-                    setIsGraphicsMenuOpen(false);
-                    setIsPanelOpen(true);
-                  }}
-                  className={`min-h-[36px] sm:min-h-[38px] px-2 sm:px-3 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800 text-sky-100 text-[10px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 shadow-lg border border-sky-300/45 whitespace-nowrap ${blurSmCls}`}>
-                  <Settings size={13} />
-                  <span>Điều Khiển</span>
-                  {recordedClips.length > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-extrabold">
-                      {recordedClips.length}
-                    </span>
-                  )}
-                </button>
-              </div>
-            ) : (
-              <div className="flex-1" />
-            )}
+            {/* Right group: Rotate & Điều Khiển hide during active play; Fullscreen button stays accessible */}
+            <div className="pointer-events-auto flex-1 flex items-center justify-end gap-1 sm:gap-1.5">
+              <button
+                type="button"
+                data-testid="quick-fullscreen-toggle"
+                aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+                title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+                onClick={() => void handleToggleFullscreen()}
+                className={`min-h-[36px] sm:min-h-[38px] min-w-[34px] sm:min-w-[38px] px-2 sm:px-2.5 py-1.5 rounded-full text-xs font-bold flex items-center justify-center shadow-lg border whitespace-nowrap ${blurSmCls} transition-colors ${
+                  isFullscreen
+                    ? 'bg-emerald-400 text-slate-950 border-white'
+                    : 'bg-slate-900/90 hover:bg-slate-800 text-sky-100 border-sky-300/40'
+                }`}>
+                {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+              </button>
+              {!isAnyModeActive && (
+                <>
+                  <button
+                    type="button"
+                    data-testid="quick-rotate-landscape"
+                    aria-label="Xoay ngang màn hình"
+                    onClick={() => void handleToggleLandscapeRotate()}
+                    className={`min-h-[36px] sm:min-h-[38px] min-w-[34px] sm:min-w-[38px] px-2 sm:px-2.5 py-1.5 rounded-full text-xs font-bold flex items-center justify-center shadow-lg border whitespace-nowrap ${blurSmCls} transition-colors ${
+                      landscapeRotated
+                        ? 'bg-cyan-400 text-slate-950 border-white'
+                        : 'bg-slate-900/90 hover:bg-slate-800 text-cyan-200 border-cyan-300/40'
+                    }`}>
+                    {/* Smartphone rotating to landscape icon */}
+                    <svg
+                      width="17"
+                      height="17"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true">
+                      <rect x="2" y="9" width="13" height="9" rx="2" />
+                      <circle cx="12.5" cy="13.5" r="0.6" fill="currentColor" />
+                      <path d="M9 5.5a6.5 6.5 0 0 1 8.5 1.8L20 10" />
+                      <path d="M20 5.5V10h-4.5" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="toggle-studio-panel"
+                    onClick={() => {
+                      gameAudio.playCrispClick();
+                      setIsModePickerOpen(false);
+                      setIsGraphicsMenuOpen(false);
+                      setIsPanelOpen(true);
+                    }}
+                    className={`min-h-[36px] sm:min-h-[38px] px-2 sm:px-3 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800 text-sky-100 text-[10px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 shadow-lg border border-sky-300/45 whitespace-nowrap ${blurSmCls}`}>
+                    <Settings size={13} />
+                    <span>Điều Khiển</span>
+                    {recordedClips.length > 0 && (
+                      <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-extrabold">
+                        {recordedClips.length}
+                      </span>
+                    )}
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         )}
 
